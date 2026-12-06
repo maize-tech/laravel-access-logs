@@ -73,6 +73,18 @@ return [
     |
     */
     'delete_logs_on_model_deletion' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Prune after days
+    |--------------------------------------------------------------------------
+    |
+    | Here you may specify the number of days after which access logs can be
+    | pruned with the model:prune command.
+    | By default, the value is null and access logs are never pruned
+    |
+    */
+    'prune_after_days' => null,
 ];
 ```
 
@@ -145,6 +157,25 @@ If you want to keep the access logs of deleted models, for example because they 
 ```php
 'delete_logs_on_model_deletion' => false,
 ```
+
+### Pruning old access logs
+
+The `AccessLog` model is [prunable](https://laravel.com/docs/eloquent#pruning-models). To delete the access logs older than a given number of days, set the `prune_after_days` option in `config/access-logs.php`:
+
+```php
+'prune_after_days' => 365,
+```
+
+Then schedule the `model:prune` command, passing the model since it does not live in your `app/Models` directory:
+
+```php
+use Illuminate\Support\Facades\Schedule;
+use Maize\AccessLogs\Models\AccessLog;
+
+Schedule::command('model:prune', ['--model' => [AccessLog::class]])->daily();
+```
+
+When the option is `null`, which is the default, no access log is ever pruned.
 
 ### Listening to new accesses
 

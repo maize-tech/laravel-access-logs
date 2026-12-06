@@ -27,6 +27,11 @@ class Config
             ?? true;
     }
 
+    public static function getPruneAfterDays(): ?int
+    {
+        return config('access-logs.prune_after_days');
+    }
+
     public static function getGetCacheKeyAction(): GetCacheKeyAction
     {
         $action = config('access-logs.cache_key_action')

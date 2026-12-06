@@ -49,4 +49,16 @@ return [
     |
     */
     'delete_logs_on_model_deletion' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Prune after days
+    |--------------------------------------------------------------------------
+    |
+    | Here you may specify the number of days after which access logs can be
+    | pruned with the model:prune command.
+    | By default, the value is null and access logs are never pruned
+    |
+    */
+    'prune_after_days' => null,
 ];
