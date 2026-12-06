@@ -37,6 +37,12 @@ class TestCase extends Orchestra
             $table->timestamps();
         });
 
+        Schema::create('members', function (Blueprint $table) {
+            $table->id();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
         Route::get('test', fn () => (
             response()->noContent()
         ))->middleware([

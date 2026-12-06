@@ -125,6 +125,7 @@ AccessLog::registerAccess($user);
 ```
 
 When a model using the `InteractsWithAccessLogs` trait is deleted, all its access logs are deleted as well.
+If the model uses soft deletes, its access logs are kept until the model is force deleted.
 
 ### Listening to new accesses
 
