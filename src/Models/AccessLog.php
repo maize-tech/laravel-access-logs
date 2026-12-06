@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Maize\AccessLogs\Events\NewAccess;
 use Maize\AccessLogs\HasAccessLogs;
@@ -15,6 +16,7 @@ use Maize\AccessLogs\Support\Config;
  * @property string $user_type
  * @property int $user_id
  * @property Carbon $accessed_at
+ * @property string $accessed_on
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -31,6 +33,7 @@ class AccessLog extends Model
         'user_type',
         'user_id',
         'accessed_at',
+        'accessed_on',
     ];
 
     /**
@@ -54,6 +57,16 @@ class AccessLog extends Model
     ];
 
     /**
+     * Fill the day of the access from its date and time when missing.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $accessLog): void {
+            $accessLog->accessed_on ??= $accessLog->accessed_at->toDateString();
+        });
+    }
+
+    /**
      * Get the access logs older than the configured retention.
      * Nothing is prunable when no retention is set.
      *
@@ -75,17 +88,29 @@ class AccessLog extends Model
         return $this->morphTo();
     }
 
+    /**
+     * Register the access of the day, once per user: the unique index on the
+     * day makes concurrent requests end up on the same access log.
+     */
     public static function registerAccess(
         Model&HasAccessLogs $user
     ): self {
-        return static::query()
-            ->whereToday('accessed_at')
-            ->firstOrCreate([
-                'user_id' => $user->getKey(),
-                'user_type' => $user->getMorphClass(),
-            ], [
-                'accessed_at' => now(),
+        $now = now();
+
+        $attributes = [
+            'user_id' => $user->getKey(),
+            'user_type' => $user->getMorphClass(),
+            'accessed_on' => $now->toDateString(),
+        ];
+
+        try {
+            return static::query()->firstOrCreate($attributes, [
+                'accessed_at' => $now,
             ]);
+        } catch (QueryException $exception) {
+            return static::query()->where($attributes)->first()
+                ?? throw $exception;
+        }
     }
 
     public static function lastAccess(

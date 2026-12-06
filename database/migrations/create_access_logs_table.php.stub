@@ -12,7 +12,10 @@ return new class extends Migration
             $table->id();
             $table->morphs('user');
             $table->dateTime('accessed_at');
+            $table->date('accessed_on');
             $table->timestamps();
+
+            $table->unique(['user_type', 'user_id', 'accessed_on']);
         });
     }
 
