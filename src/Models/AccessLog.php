@@ -2,11 +2,14 @@
 
 namespace Maize\AccessLogs\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Maize\AccessLogs\Events\NewAccess;
 use Maize\AccessLogs\HasAccessLogs;
+use Maize\AccessLogs\Support\Config;
 
 /**
  * @property string $user_type
@@ -17,6 +20,8 @@ use Maize\AccessLogs\HasAccessLogs;
  */
 class AccessLog extends Model
 {
+    use Prunable;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -47,6 +52,23 @@ class AccessLog extends Model
     protected $dispatchesEvents = [
         'created' => NewAccess::class,
     ];
+
+    /**
+     * Get the access logs older than the configured retention.
+     * Nothing is prunable when no retention is set.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        $days = Config::getPruneAfterDays();
+
+        if ($days === null) {
+            return static::query()->whereRaw('1 = 0');
+        }
+
+        return static::query()->where('accessed_at', '<', now()->subDays($days));
+    }
 
     public function user(): MorphTo
     {
