@@ -21,6 +21,12 @@ class Config
             ?? 3600; // 1 hour
     }
 
+    public static function shouldDeleteLogsOnModelDeletion(): bool
+    {
+        return config('access-logs.delete_logs_on_model_deletion')
+            ?? true;
+    }
+
     public static function getGetCacheKeyAction(): GetCacheKeyAction
     {
         $action = config('access-logs.cache_key_action')

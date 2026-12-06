@@ -36,4 +36,17 @@ return [
     |
     */
     'cache_key_action' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delete logs on model deletion
+    |--------------------------------------------------------------------------
+    |
+    | Here you may specify whether the access logs of a model should be deleted
+    | when the model is deleted. Set it to false to keep them, for example
+    | when they feed historical reports.
+    | By default, the value is true
+    |
+    */
+    'delete_logs_on_model_deletion' => null,
 ];

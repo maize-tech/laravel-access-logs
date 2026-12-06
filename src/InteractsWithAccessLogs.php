@@ -12,6 +12,10 @@ trait InteractsWithAccessLogs
     public static function bootInteractsWithAccessLogs(): void
     {
         static::deleted(function (Model $model): void {
+            if (! Config::shouldDeleteLogsOnModelDeletion()) {
+                return;
+            }
+
             if (method_exists($model, 'isForceDeleting') && ! $model->isForceDeleting()) {
                 return;
             }

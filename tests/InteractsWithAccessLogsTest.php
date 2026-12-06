@@ -60,3 +60,20 @@ it('can delete logs when soft deleted user is force deleted', function () {
 
     assertDatabaseCount((new AccessLog)->getTable(), 0);
 });
+
+it('keeps logs when deleted user and deletion is disabled', function () {
+    config()->set('access-logs.delete_logs_on_model_deletion', false);
+
+    $user = User::factory()->create();
+
+    AccessLog::registerAccess($user);
+
+    $member = Member::query()->create();
+
+    AccessLog::registerAccess($member);
+
+    $user->delete();
+    $member->forceDelete();
+
+    assertDatabaseCount((new AccessLog)->getTable(), 2);
+});
