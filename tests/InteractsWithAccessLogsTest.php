@@ -2,6 +2,7 @@
 
 use Maize\AccessLogs\Models\AccessLog;
 use Maize\AccessLogs\Tests\Support\Models\Admin;
+use Maize\AccessLogs\Tests\Support\Models\Member;
 use Maize\AccessLogs\Tests\Support\Models\User;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -31,6 +32,31 @@ it('can delete logs when deleted user', function () {
     assertDatabaseCount((new AccessLog)->getTable(), 1);
 
     $user2->delete();
+
+    assertDatabaseCount((new AccessLog)->getTable(), 0);
+});
+
+it('keeps logs when user is soft deleted', function () {
+    $member = Member::query()->create();
+
+    AccessLog::registerAccess($member);
+
+    $member->delete();
+
+    assertDatabaseCount((new AccessLog)->getTable(), 1);
+
+    $member->restore();
+
+    expect($member->accessLogs()->count())->toBe(1);
+});
+
+it('can delete logs when soft deleted user is force deleted', function () {
+    $member = Member::query()->create();
+
+    AccessLog::registerAccess($member);
+
+    $member->delete();
+    $member->forceDelete();
 
     assertDatabaseCount((new AccessLog)->getTable(), 0);
 });

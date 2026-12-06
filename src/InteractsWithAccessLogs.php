@@ -11,9 +11,13 @@ trait InteractsWithAccessLogs
 {
     public static function bootInteractsWithAccessLogs(): void
     {
-        static::deleted(fn (Model $model) => (
-            $model->accessLogs()->delete()
-        ));
+        static::deleted(function (Model $model): void {
+            if (method_exists($model, 'isForceDeleting') && ! $model->isForceDeleting()) {
+                return;
+            }
+
+            $model->accessLogs()->delete();
+        });
     }
 
     public function accessLogs(): MorphMany
