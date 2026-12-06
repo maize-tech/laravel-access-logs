@@ -149,6 +149,8 @@ It will only create a new record if the user has not accessed the application ye
 AccessLog::registerAccess($user);
 ```
 
+A unique index on the user and the day of the access guarantees a single access log per user per day, even when several requests arrive at the same time.
+
 When a model using the `InteractsWithAccessLogs` trait is deleted, all its access logs are deleted as well.
 If the model uses soft deletes, its access logs are kept until the model is force deleted.
 
@@ -237,6 +239,10 @@ class GetCacheKeyAction extends BaseGetCacheKeyAction
 ```php
 'cache_key_action' => \App\Actions\GetCacheKeyAction::class,
 ```
+
+## Upgrading
+
+Please see [UPGRADING](UPGRADING.md) for details on how to upgrade between major versions.
 
 ## Testing
 
