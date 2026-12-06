@@ -16,6 +16,7 @@ use function Spatie\PestPluginTestTime\testTime;
 it('uses default values', function () {
     expect(Config::getModel())->toBeInstanceOf(AccessLog::class)
         ->and(Config::getCacheTtl())->toBe(3600)
+        ->and(Config::shouldDeleteLogsOnModelDeletion())->toBeTrue()
         ->and(Config::getGetCacheKeyAction())->toBeInstanceOf(GetCacheKeyAction::class);
 });
 

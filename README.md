@@ -60,6 +60,19 @@ return [
     |
     */
     'cache_key_action' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delete logs on model deletion
+    |--------------------------------------------------------------------------
+    |
+    | Here you may specify whether the access logs of a model should be deleted
+    | when the model is deleted. Set it to false to keep them, for example
+    | when they feed historical reports.
+    | By default, the value is true
+    |
+    */
+    'delete_logs_on_model_deletion' => null,
 ];
 ```
 
@@ -126,6 +139,12 @@ AccessLog::registerAccess($user);
 
 When a model using the `InteractsWithAccessLogs` trait is deleted, all its access logs are deleted as well.
 If the model uses soft deletes, its access logs are kept until the model is force deleted.
+
+If you want to keep the access logs of deleted models, for example because they feed historical reports, set the `delete_logs_on_model_deletion` option to `false` in `config/access-logs.php`:
+
+```php
+'delete_logs_on_model_deletion' => false,
+```
 
 ### Listening to new accesses
 
